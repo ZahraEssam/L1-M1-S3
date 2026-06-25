@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأدوات البرمجية · أدوات البرمجة الأربعة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #0B1121;
+            color: #1E293B;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .presentation {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+        .progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #3B82F6;
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .slides-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: #F8FAFC;
+        }
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 32px 48px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            overflow-y: auto;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            transform: translateY(24px) scale(0.98);
+            background: #F8FAFC;
+        }
+        .slide.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0) scale(1);
+        }
+        .slide.dark {
+            background: #0F172A;
+            color: #F1F5F9;
+        }
+        .slide.dark .s-sub {
+            color: #94A3B8;
+        }
+        .slide.dark .s-title {
+            color: #FFFFFF;
+        }
+        .slide.dark .s-eyebrow {
+            color: #60A5FA;
+        }
+        .slide.cover {
+            background: #0B1121;
+            color: #fff;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .slide.cover .cover-tag {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 2.5px;
+            color: #3B82F6;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .slide.cover .cover-tag span {
+            display: inline-block;
+            width: 36px;
+            height: 2px;
+            background: #3B82F6;
+        }
+        .slide.cover h1 {
+            font-size: clamp(2.5rem, 5.5vw, 4rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin: 16px 0 12px;
+            letter-spacing: -0.5px;
+        }
+        .slide.cover h1 em {
+            color: #3B82F6;
+            font-style: normal;
+            position: relative;
+        }
+        .slide.cover h1 em::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(59, 130, 246, 0.3);
+            border-radius: 4px;
+        }
+        .slide.cover .sub {
+            font-size: 1.15rem;
+            color: #94A3B8;
+            max-width: 580px;
+            line-height: 1.8;
+        }
+        .slide.cover .pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 24px;
+        }
+        .slide.cover .pills span {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 100px;
+            padding: 6px 18px;
+            font-size: 0.75rem;
+            color: #94A3B8;
+            font-family: 'IBM Plex Mono', monospace;
+            letter-spacing: 0.3px;
+        }
+        .s-eyebrow {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 2.5px;
+            color: #64748B;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .s-title {
+            font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+            font-weight: 900;
+            color: #0F172A;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+        .s-rule {
+            height: 3px;
+            background: #E2E8F0;
+            margin: 12px 0 24px;
+            width: 72px;
+            border-radius: 4px;
+        }
+        .s-rule.dark {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .s-sub {
+            font-size: 0.95rem;
+            color: #475569;
+            line-height: 1.7;
+            margin-bottom: 18px;
+            max-width: 700px;
+        }
+
+        /* --- أدوات العرض البصرية --- */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+        .grid-4 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 768px) {
+            .grid-2,
+            .grid-3,
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            .slide {
+                padding: 20px 16px;
+            }
+        }
+
+        .card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 18px 22px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            transition: box-shadow 0.2s;
+        }
+        .card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+        .card-tag {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: #3B82F6;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .card-title {
+            font-weight: 800;
+            font-size: 1rem;
+            color: #0F172A;
+            margin-bottom: 4px;
+        }
+        .card-body {
+            font-size: 0.85rem;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        /* --- المخططات والقطع --- */
+        .flow-chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 16px;
+            background: #F1F5F9;
+            border-radius: 10px;
+            border: 1px solid #E2E8F0;
+            width: 100%;
+        }
+        .flow-row {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+        .flow-block {
+            background: #FFFFFF;
+            border: 2px solid #3B82F6;
+            border-radius: 6px;
+            padding: 8px 18px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #1E293B;
+            min-width: 80px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+            position: relative;
+        }
+        .flow-block.green {
+            border-color: #10B981;
+            background: #ECFDF5;
+            color: #065F46;
+        }
+        .flow-block.amber {
+            border-color: #F59E0B;
+            background: #FFFBEB;
+            color: #92400E;
+        }
+        .flow-block.purple {
+            border-color: #8B5CF6;
+            background: #F5F3FF;
+            color: #5B21B6;
+        }
+        .flow-block.teal {
+            border-color: #14B8A6;
+            background: #F0FDFA;
+            color: #115E59;
+        }
+        .flow-block.red {
+            border-color: #EF4444;
+            background: #FEF2F2;
+            color: #991B1B;
+        }
+        .flow-diamond {
+            background: #F5F3FF;
+            border: 3px solid #8B5CF6;
+            color: #5B21B6;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            width: 90px;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 12px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-align: center;
+            line-height: 1.3;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+        }
+        .flow-arrow {
+            font-size: 1.6rem;
+            color: #94A3B8;
+            font-weight: 300;
+            font-family: 'IBM Plex Mono', monospace;
+            line-height: 1;
+            display: inline-block;
+        }
+        .flow-arrow.down {
+            transform: rotate(0deg);
+        }
+        .flow-arrow.up {
+            transform: rotate(180deg);
+        }
+        .flow-arrow.left {
+            transform: rotate(90deg);
+        }
+        .flow-arrow.right {
+            transform: rotate(-90deg);
+        }
+        .flow-arrow.green {
+            color: #10B981;
+        }
+        .flow-arrow.red {
+            color: #EF4444;
+        }
+        .flow-arrow.purple {
+            color: #8B5CF6;
+        }
+        .flow-arrow.amber {
+            color: #F59E0B;
+        }
+        .flow-loop-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+            color: #F59E0B;
+            font-weight: 700;
+            padding: 6px 14px;
+            background: #FFFBEB;
+            border-radius: 100px;
+            border: 1px dashed #F59E0B;
+        }
+        .flow-loop-wrap .loop-icon {
+            font-size: 1.8rem;
+            line-height: 1;
+        }
+
+        /* Function Box - المدخلات في الأعلى */
+        .func-box {
+            border: 3px solid #14B8A6;
+            border-radius: 12px;
+            padding: 16px 20px;
+            background: #F0FDFA;
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+        }
+        .func-box .func-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #115E59;
+            text-align: center;
+            margin-bottom: 10px;
+            border-bottom: 2px dashed #14B8A6;
+            padding-bottom: 6px;
+        }
+        .func-box .func-inputs {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .func-box .func-inputs .input-tag {
+            background: #FFFFFF;
+            border: 2px solid #14B8A6;
+            border-radius: 100px;
+            padding: 4px 16px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #115E59;
+        }
+        .func-box .func-body {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 8px 0;
+            border-top: 2px dashed #14B8A6;
+            border-bottom: 2px dashed #14B8A6;
+            margin: 4px 0;
+        }
+        .func-box .func-body .flow-block {
+            border-color: #14B8A6;
+            background: #FFFFFF;
+            color: #115E59;
+            font-size: 0.7rem;
+            padding: 4px 12px;
+            min-width: 60px;
+            width: 100%;
+            text-align: right;
+        }
+        .func-box .func-output {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .func-box .func-output .output-tag {
+            background: #FFFFFF;
+            border: 2px solid #14B8A6;
+            border-radius: 100px;
+            padding: 4px 16px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #115E59;
+        }
+        .func-io-label {
+            font-size: 0.65rem;
+            color: #64748B;
+            font-weight: 400;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        /* --- تحديات التخمين وترتيب البلوكس --- */
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin: 12px 0;
+        }
+        @media (max-width: 700px) {
+            .challenge-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .challenge-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+        .challenge-card .challenge-question {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #0F172A;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #F1F5F9;
+        }
+        .challenge-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .challenge-opt {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border: 2px solid #E2E8F0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #F8FAFC;
+        }
+        .challenge-opt:hover {
+            border-color: #3B82F6;
+            background: #EFF6FF;
+        }
+        .challenge-opt .opt-label {
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #64748B;
+            min-width: 24px;
+        }
+        .challenge-opt .opt-diagram {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+        .challenge-opt .opt-diagram .mini-block {
+            background: #FFFFFF;
+            border: 1.5px solid #3B82F6;
+            border-radius: 4px;
+            padding: 2px 10px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: #1E293B;
+        }
+        .challenge-opt .opt-diagram .mini-diamond {
+            background: #F5F3FF;
+            border: 2px solid #8B5CF6;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.5rem;
+            padding: 0 4px;
+            text-align: center;
+            color: #5B21B6;
+            font-weight: 700;
+        }
+        .challenge-opt .opt-diagram .mini-arrow {
+            color: #94A3B8;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+        .challenge-opt .opt-diagram .mini-arrow.down {
+            transform: rotate(0deg);
+        }
+        .challenge-opt .opt-diagram .mini-arrow.up {
+            transform: rotate(180deg);
+        }
+        .challenge-opt .opt-diagram .mini-arrow.left {
+            transform: rotate(90deg);
+        }
+        .challenge-opt .opt-diagram .mini-arrow.right {
+            transform: rotate(-90deg);
+        }
+        .challenge-opt .opt-diagram .mini-arrow.green {
+            color: #10B981;
+        }
+        .challenge-opt .opt-diagram .mini-arrow.amber {
+            color: #F59E0B;
+        }
+        .challenge-opt .opt-diagram .mini-arrow.red {
+            color: #EF4444;
+        }
+        .challenge-opt.selected {
+            border-color: #3B82F6;
+            background: #EFF6FF;
+        }
+        .challenge-opt.correct {
+            border-color: #10B981;
+            background: #ECFDF5;
+        }
+        .challenge-opt.wrong {
+            border-color: #EF4444;
+            background: #FEF2F2;
+        }
+        .challenge-feedback {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            display: none;
+            font-weight: 500;
+        }
+        .challenge-feedback.show {
+            display: block;
+        }
+        .challenge-feedback.ok {
+            background: #ECFDF5;
+            color: #065F46;
+            border: 1px solid #10B981;
+        }
+        .challenge-feedback.bad {
+            background: #FEF2F2;
+            color: #991B1B;
+            border: 1px solid #EF4444;
+        }
+
+        /* ====== لعبة ترتيب البلوكس ====== */
+        .blocks-game {
+            background: #FFFFFF;
+            border: 2px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 12px 0;
+        }
+        .blocks-game .game-title {
+            font-weight: 800;
+            font-size: 1rem;
+            color: #0F172A;
+            margin-bottom: 12px;
+        }
+        .blocks-game .problem-text {
+            font-size: 0.95rem;
+            color: #1E293B;
+            background: #F1F5F9;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            border-right: 4px solid #3B82F6;
+        }
+        .blocks-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #F8FAFC;
+            border-radius: 8px;
+            border: 1px dashed #CBD5E1;
+            min-height: 60px;
+        }
+        .block-item {
+            background: #FFFFFF;
+            border: 2px solid #3B82F6;
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #1E293B;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .block-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .block-item.selected {
+            background: #EFF6FF;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+        .block-item.placed {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .block-item.used {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .block-slot {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 8px 12px;
+            background: #FFFFFF;
+            border: 2px dashed #CBD5E1;
+            border-radius: 8px;
+            min-height: 50px;
+            margin-bottom: 12px;
+            transition: border-color 0.3s;
+        }
+        .block-slot.droppable {
+            border-color: #3B82F6;
+            background: #F8FAFC;
+        }
+        .block-slot .slot-label {
+            font-size: 0.7rem;
+            color: #94A3B8;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+        .block-slot .placed-block {
+            background: #EFF6FF;
+            border: 2px solid #3B82F6;
+            border-radius: 6px;
+            padding: 4px 12px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #1E293B;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .block-slot .placed-block .remove-btn {
+            cursor: pointer;
+            color: #EF4444;
+            font-weight: 700;
+            font-size: 0.9rem;
+            line-height: 1;
+            margin-right: 4px;
+        }
+        .block-slot .placed-block .remove-btn:hover {
+            transform: scale(1.2);
+        }
+        .game-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .game-controls button {
+            padding: 6px 18px;
+            border: none;
+            border-radius: 6px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .game-controls .check-btn {
+            background: #3B82F6;
+            color: #fff;
+        }
+        .game-controls .check-btn:hover {
+            background: #2563EB;
+        }
+        .game-controls .reset-btn {
+            background: #E2E8F0;
+            color: #475569;
+        }
+        .game-controls .reset-btn:hover {
+            background: #CBD5E1;
+        }
+        .game-feedback {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: none;
+            font-weight: 500;
+        }
+        .game-feedback.show {
+            display: block;
+        }
+        .game-feedback.ok {
+            background: #ECFDF5;
+            color: #065F46;
+            border: 1px solid #10B981;
+        }
+        .game-feedback.bad {
+            background: #FEF2F2;
+            color: #991B1B;
+            border: 1px solid #EF4444;
+        }
+
+        /* استدعاء سريع */
+        .recall-box {
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            margin: 16px 0;
+        }
+        .recall-icon {
+            background: #3B82F6;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #fff;
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+        }
+        .recall-body p {
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: #1E293B;
+        }
+        .recall-body strong {
+            color: #2563EB;
+        }
+
+        .conc {
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            border-radius: 12px;
+            padding: 18px 24px;
+            margin: 16px 0;
+        }
+        .conc-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #2563EB;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .conc-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .conc-list li {
+            display: flex;
+            gap: 10px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #1E293B;
+        }
+        .conc-list li::before {
+            content: "▹";
+            color: #3B82F6;
+            font-weight: 700;
+        }
+
+        /* اختبار قصير */
+        .q-item {
+            margin-bottom: 22px;
+        }
+        .q-text {
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+            color: #0F172A;
+        }
+        .q-num {
+            background: #E2E8F0;
+            color: #475569;
+            border-radius: 100px;
+            padding: 0 14px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            height: fit-content;
+            flex-shrink: 0;
+        }
+        .q-opts {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .q-opt {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 8px;
+            background: #FFFFFF;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+            color: #1E293B;
+        }
+        .q-opt:hover {
+            border-color: #3B82F6;
+            background: #F8FAFC;
+        }
+        .q-opt input {
+            accent-color: #3B82F6;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+        .q-opt.correct {
+            border-color: #10B981;
+            background: #ECFDF5;
+            color: #065F46;
+        }
+        .q-opt.wrong {
+            border-color: #EF4444;
+            background: #FEF2F2;
+            color: #991B1B;
+        }
+        .q-fb {
+            margin-top: 6px;
+            padding: 8px 14px;
+            border-radius: 6px;
+            display: none;
+            font-size: 0.85rem;
+        }
+        .q-fb.show {
+            display: block;
+        }
+        .q-fb.ok {
+            background: #ECFDF5;
+            color: #065F46;
+            border: 1px solid #10B981;
+        }
+        .q-fb.bad {
+            background: #FEF2F2;
+            color: #991B1B;
+            border: 1px solid #EF4444;
+        }
+        .q-submit {
+            width: 100%;
+            padding: 14px;
+            background: #3B82F6;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 12px;
+        }
+        .q-submit:hover {
+            background: #2563EB;
+        }
+        .q-submit:disabled {
+            background: #CBD5E1;
+            color: #64748B;
+            cursor: not-allowed;
+        }
+        .score-box {
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+            margin-top: 14px;
+        }
+        .score-box.show {
+            display: block;
+        }
+        .score-box.pass {
+            background: #ECFDF5;
+            border: 1px solid #10B981;
+        }
+        .score-box.fail {
+            background: #FEF9EE;
+            border: 1px solid #F59E0B;
+        }
+        .score-num {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .score-box.pass .score-num {
+            color: #10B981;
+        }
+        .score-box.fail .score-num {
+            color: #F59E0B;
+        }
+
+        /* التنقل */
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 32px;
+            background: #0F172A;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            flex-shrink: 0;
+            gap: 12px;
+        }
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 8px 24px;
+            border-radius: 8px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            min-width: 90px;
+        }
+        .nav-btn:hover:not(:disabled) {
+            background: rgba(59, 130, 246, 0.25);
+            border-color: #3B82F6;
+            color: #fff;
+        }
+        .nav-btn:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+        .nav-btn.primary {
+            background: #3B82F6;
+            border-color: #3B82F6;
+            color: #fff;
+        }
+        .nav-btn.primary:hover:not(:disabled) {
+            background: #2563EB;
+        }
+        .nav-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .nav-counter {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .nav-dots {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .nd {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .nd.done {
+            background: rgba(59, 130, 246, 0.6);
+        }
+        .nd.cur {
+            background: #3B82F6;
+            transform: scale(1.3);
+        }
+
+        /* البطاقة التالية */
+        .next-card {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            border: 1.5px dashed #CBD5E1;
+            border-radius: 12px;
+            padding: 18px 24px;
+            transition: 0.2s;
+            margin: 14px 0;
+        }
+        .next-card:hover {
+            border-color: #3B82F6;
+            background: #F8FAFC;
+        }
+        .next-icon {
+            background: #E2E8F0;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.4rem;
+            color: #3B82F6;
+            font-weight: 700;
+        }
+
+        /* متنوع */
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gap-4 {
+            gap: 4px;
+        }
+        .w-full {
+            width: 100%;
+        }
+        .border-tool {
+            border-top: 4px solid #3B82F6;
+        }
+        .border-tool.purple {
+            border-top-color: #8B5CF6;
+        }
+        .border-tool.amber {
+            border-top-color: #F59E0B;
+        }
+        .border-tool.teal {
+            border-top-color: #14B8A6;
+        }
+        .icon-symbol {
+            font-size: 1.8rem;
+            line-height: 1;
+            color: #3B82F6;
+            font-weight: 300;
+        }
+        .icon-symbol.purple {
+            color: #8B5CF6;
+        }
+        .icon-symbol.amber {
+            color: #F59E0B;
+        }
+        .icon-symbol.teal {
+            color: #14B8A6;
+        }
+
+        /* دقة الأسهم - توجيهات إضافية */
+        .arrow-label {
+            font-size: 0.6rem;
+            color: #94A3B8;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 400;
+        }
+        .arrow-label.green {
+            color: #10B981;
+        }
+        .arrow-label.red {
+            color: #EF4444;
+        }
+        .flow-arrow-sm {
+            font-size: 1.0rem;
+            color: #94A3B8;
+            font-family: 'IBM Plex Mono', monospace;
+            display: inline-block;
+        }
+        .flow-arrow-sm.down {
+            transform: rotate(0deg);
+        }
+        .flow-arrow-sm.up {
+            transform: rotate(180deg);
+        }
+        .flow-arrow-sm.left {
+            transform: rotate(90deg);
+        }
+        .flow-arrow-sm.right {
+            transform: rotate(-90deg);
+        }
+        .flow-arrow-sm.green {
+            color: #10B981;
+        }
+        .flow-arrow-sm.red {
+            color: #EF4444;
+        }
+        .flow-arrow-sm.amber {
+            color: #F59E0B;
+        }
+        .flow-arrow-sm.purple {
+            color: #8B5CF6;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <div class="progress-bar"><div class="progress-fill" id="pbar"></div></div>
+        <div class="slides-container" id="slidesContainer">
+
+            <!-- ====== SLIDE 0: الغلاف ====== -->
+            <div class="slide cover active">
+                <div class="cover-tag"><span></span>Level 1 · Module 3 · Session 1</div>
+                <h1>الأدوات البرمجية<br><em>الأربعة</em></h1>
+                <p class="sub">اللبنات الأساسية التي تُبنى عليها كل لغات البرمجة والحلول الرقمية.</p>
+                <div class="pills">
+                    <span>يعتمد على L1·M2 (الترتيب والأنماط)</span>
+                    <span>يمهد لـ Level 2 (المخططات الانسيابية)</span>
+                    <span>أساسيات البرمجة</span>
+                </div>
+            </div>
+
+            <!-- ====== SLIDE 1: مقدمة ====== -->
+            <div class="slide">
+                <div class="s-eyebrow">تمهيد</div>
+                <h2 class="s-title">ما هي الأدوات البرمجية؟</h2>
+                <div class="s-rule"></div>
+                <div class="scroll-content">
+                    <p class="s-sub">أي برنامج في العالم، مهما كان حجمه، يُبنى باستخدام أربع أدوات أساسية فقط. هذه الأدوات تشبه قطع الليغو التي تتكرر في كل مشروع.</p>
+                    <div class="grid-4" style="margin:10px 0;">
+                        <div class="card text-center border-tool">
+                            <div class="icon-symbol" style="font-size:2.2rem;">▤</div>
+                            <div class="card-title" style="font-size:0.9rem;">التسلسل</div>
+                            <div class="card-body" style="font-size:0.75rem;">سطور متتالية</div>
+                        </div>
+                        <div class="card text-center border-tool purple">
+                            <div class="icon-symbol purple" style="font-size:2.2rem;">◈</div>
+                            <div class="card-title" style="font-size:0.9rem;">الشرط</div>
+                            <div class="card-body" style="font-size:0.75rem;">سؤال وفرعين</div>
+                        </div>
+                        <div class="card text-center border-tool amber">
+                            <div class="icon-symbol amber" style="font-size:2.2rem;">↻</div>
+                            <div class="card-title" style="font-size:0.9rem;">التكرار</div>
+                            <div class="card-body" style="font-size:0.75rem;">حلقة دائرية</div>
+                        </div>
+                        <div class="card text-center border-tool teal">
+                            <div class="icon-symbol teal" style="font-size:2.2rem;">▣</div>
+                            <div class="card-title" style="font-size:0.9rem;">الدالة</div>
+                            <div class="card-body" style="font-size:0.75rem;">صندوق بمسمى</div>
+                        </div>
+                    </div>
+                    <div class="recall-box">
+                        <div class="recall-icon">●</div>
+                        <div class="recall-body"><p><strong>الفكرة الجوهرية:</strong> مثلما تُصنع الأشكال المعقدة من خطوط مستقيمة ومنحنيات، تصنع البرامج من هذه الأدوات الأربع.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== SLIDE 2: التسلسل (كل الأسهم للأسفل) ====== -->
+            <div class="slide">
+                <div class="s-eyebrow">الأداة الأولى</div>
+                <h2 class="s-title">التسلسل (Sequence)</h2>
+                <div class="s-rule"></div>
+                <div class="scroll-content">
+                    <div class="card" style="border-right:4px solid #3B82F6;">
+                        <div class="card-tag" style="color:#3B82F6;">التعريف</div>
+                        <div class="card-title">سطور متتالية من الأعلى إلى الأسفل</div>
+                        <div class="card-body">هي مجموعة من الأوامر تُنفذ واحدة تلو الأخرى بالترتيب الذي كُتبت به. لا يوجد أي تفرع أو قفزات.</div>
+                    </div>
+                    <div class="flow-chart" style="margin-top:8px;">
+                        <div class="flow-row">
+                            <div class="flow-block">١. اقرأ اسم المستخدم</div>
+                        </div>
+                        <div class="flow-row">
+                            <span class="flow-arrow down">↓</span>
+                            <span class="arrow-label">انتقال للخطوة التالية</span>
+                        </div>
+                        <div class="flow-row">
+                            <div class="flow-block green">٢. اقرأ كلمة المرور</div>
+                        </div>
+                        <div class="flow-row">
+                            <span class="flow-arrow down">↓</span>
+                            <span class="arrow-label">انتقال للخطوة التالية</span>
+                        </div>
+                        <div class="flow-row">
+                            <div class="flow-block amber">٣. تحقق من البيانات</div>
+                        </div>
+                        <div class="flow-row">
+                            <span class="flow-arrow down">↓</span>
+                            <span class="arrow-label">انتقال للخطوة التالية</span>
+                        </div>
+                        <div class="flow-row">
+                            <div class="flow-block purple">٤. اطبع "مرحباً"</div>
+                        </div>
+                    </div>
+                    <div style="background:#F1F5F9; border-radius:6px; padding:8px 14px; margin-top:6px;">
+                        <p style="font-size:0.8rem; color:#475569;">القاعدة: التنفيذ يكون من الأعلى إلى الأسفل. ترتيب السطور يُحدد النتيجة النهائية.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== SLIDE 3: الشرط (أسهم أفقية للتفرع) ====== -->
+            <div class="slide">
+                <div class="s-eyebrow">الأداة الثانية</div>
+                <h2 class="s-title">الشرط (Conditional)</h2>
+                <div class="s-rule"></div>
+                <div class="scroll-content">
+                    <div class="card" style="border-right:4px solid #8B5CF6;">
+                        <div class="card-tag" style="color:#8B5CF6;">التعريف</div>
+                        <div class="card-title">سؤال ذو إجابة (صحيح / خاطئ) ومسارين</div>
+                        <div class="card-body">يُطرح سؤال، وبناءً على الإجابة (نعم/لا) يتم اختيار أحد المسارين. يشبه مفترق الطرق.</div>
+                    </div>
+                    <div class="flow-chart">
+                        <div class="flow-row">
+                            <div class="flow-diamond">هل كلمة السر صحيحة؟</div>
+                        </div>
+                        <div class="flow-row" style="gap:30px; justify-content:center;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="color:#10B981; font-weight:700; font-size:0.85rem;">نعم</span>
+                                <span class="flow-arrow green left" style="font-size:1.2rem;">←</span>
+                                <div class="flow-block green" style="font-size:0.75rem; padding:4px 14px;">اطبع "مرحباً"</div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="color:#EF4444; font-weight:700; font-size:0.85rem;">لا</span>
+                                <span class="flow-arrow red right" style="font-size:1.2rem;">→</span>
+                                <div class="flow-block red" style="font-size:0.75rem; padding:4px 14px;">اطبع "خطأ"</div>
+                            </div>
+                        </div>
+                        <div class="flow-row" style="gap:30px; justify-content:center; margin-top:2px;">
+                            <span class="arrow-label green">المسار الأول</span>
+                            <span class="arrow-label red">المسار الثاني</span>
+                        </div>
+                    </div>
+                    <div style="background:#F1F5F9; border-radius:6px; padding:8px 14px; margin-top:6px;">
+                        <p style="font-size:0.8rem; color:#475569;">القاعدة: من المعين (السؤال) يتفرع مساران مختلفان، ويتم اختيار مسار واحد فقط.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== SLIDE 4: التكرار (استخدام رمز دائري بدلاً من السهم لأعلى) ====== -->
+            <div class="slide">
+                <div class="s-eyebrow">الأداة الثالثة</div>
+                <h2 class="s-title">التكرار (Loop)</h2>
+                <div class="s-rule"></div>
+                <div class="scroll-content">
+                    <div class="card" style="border-right:4px solid #F59E0B;">
+                        <div class="card-tag" style="color:#F59E0B;">التعريف</div>
+                        <div class="card-title">تكرار مجموعة من السطور بشكل دائري</div>
+                        <div class="card-body">يتم تنفيذ مجموعة من الأوامر، ثم يعود التدفق إلى البداية لتكرارها مرة أخرى، حتى يتحقق شرط معين.</div>
+                    </div>
+                    <div class="flow-chart">
+                        <div class="flow-loop-wrap">
+                            <span class="loop-icon">⟳</span>
+                            <span>التكرار (الحلقة)</span>
+                            <span class="arrow-label" style="color:#F59E0B;">تدفق دائري</span>
+                        </div>
+                        <div style="border:2px dashed #F59E0B; border-radius:8px; padding:12px 18px; width:100%; background:#FFFBEB; position:relative;">
+                            <div class="flow-row">
+                                <div class="flow-block amber" style="font-size:0.75rem; padding:4px 12px;">١. اسأل المستخدم عن رقم</div>
+                            </div>
+                            <div class="flow-row">
+                                <span class="flow-arrow-sm down amber" style="font-size:0.9rem;">↓</span>
+                                <span class="arrow-label" style="font-size:0.55rem;">تنفيذ</span>
+                            </div>
+                            <div class="flow-row">
+                                <div class="flow-block amber" style="font-size:0.75rem; padding:4px 12px;">٢. اطبع الرقم</div>
+                            </div>
+                            <div class="flow-row">
+                                <span class="flow-arrow-sm down amber" style="font-size:0.9rem;">↓</span>
+                                <span class="arrow-label" style="font-size:0.55rem;">تنفيذ</span>
+                            </div>
+                            <div class="flow-row" style="gap:10px;">
+                                <div class="flow-diamond" style="width:65px; height:65px; font-size:0.5rem;">هل توقف؟</div>
+                                <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                                    <span style="font-size:1.2rem; color:#F59E0B; font-family:'IBM Plex Mono',monospace;">⟳</span>
+                                    <span class="arrow-label" style="font-size:0.5rem; color:#F59E0B;">ارجع للخطوة ١</span>
+                                </div>
+                                <span style="font-size:0.65rem; color:#92400E; font-weight:700;">(إذا لم يتوقف)</span>
+                            </div>
+                            <div style="position:absolute; top:8px; left:8px; font-size:0.5rem; color:#F59E0B; font-family:'IBM Plex Mono',monospace;">↻</div>
+                        </div>
+                    </div>
+                    <div style="background:#F1F5F9; border-radius:6px; padding:8px 14px; margin-top:6px;">
+                        <p style="font-size:0.8rem; color:#475569;">القاعدة: التكرار يعيد التنفيذ إلى نقطة البداية، مما يوفر كتابة الكود نفسه مرات عديدة.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== SLIDE 5: الدالة (جميع الأسهم للأسفل) ====== -->
+            <div class="slide">
+                <div class="s-eyebrow">الأداة الرابعة</div>
+                <h2 class="s-title">الدالة (Function)</h2>
+                <div class="s-rule"></div>
+                <div class="scroll-content">
+                    <div class="card" style="border-right:4px solid #14B8A6;">
+                        <div class="card-tag" style="color:#14B8A6;">التعريف</div>
+                        <div class="card-title">صندوق بمسمى، يأخذ مدخلات ويُخرج مخرجات</div>
+                        <div class="card-body">هي مجموعة من السطور تُغلف داخل صندوق له اسم. تُستدعى باسمها، وتستقبل بيانات (مدخلات) وتُعيد نتيجة (مخرجات).</div>
+                    </div>
+                    <div class="flex-center w-full" style="margin:8px 0;">
+                        <div class="func-box">
+                            <div class="func-title">▣ اسم الدالة: احسب_المجموع</div>
+                            <!-- المدخلات في الأعلى -->
+                            <div class="func-inputs">
+                                <span class="func-io-label">المدخلات:</span>
+                                <span class="input-tag">📥 رقم١</span>
+                                <span class="input-tag">📥 رقم٢</span>
+                            </div>
+                            <!-- جسم الدالة (المعالجة) -->
+                            <div class="func-body">
+                                <div class="flow-block" style="border-color:#14B8A6; font-size:0.7rem;">١. الناتج = رقم١ + رقم٢</div>
+                                <div class="flow-block" style="border-color:#14B8A6; font-size:0.7rem;">٢. اطبع الناتج</div>
+                            </div>
+                            <!-- المخرجات في الأسفل -->
+                            <div class="func-output">
+                                <span class="func-io-label">المخرجات:</span>
+                                <span class="output-tag">📤 الناتج</span>
+                            </div>
+                            <!-- سهم توضيحي للتدفق (جميعها للأسفل) -->
+                            <div style="display:flex; justify-content:center; gap:8px; margin-top:6px; font-size:0.6rem; color:#94A3B8;">
+                                <span>مدخلات</span>
+                                <span class="flow-arrow-sm down" style="font-size:0.8rem;">↓</span>
+                                <span>معالجة</span>
+                                <span class="flow-arrow-sm down" style="font-size:0.8rem;">↓</span>
+                                <span>مخرجات</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background:#F1F5F9; border-radius:6px; padding:8px 14px; margin-top:6px;">
+                        <p style="font-size:0.8rem; color:#475569;">القاعدة: الدالة تُستخدم لتجميع الكود المتكرر، وتسهل إعادة الاستخدام والتنظيم. المدخلات هي الخطوة الأولى.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== SLIDE 6: تحديات التخمين + لعبة البلوكس ====== -->
+            <div class="slide">
+                <div class="s-eyebrow">تطبيقات تفاعلية</div>
+                <h2 class="s-title">خمن الحل ورتب البلوكس</h2>
+                <div class="s-rule"></div>
+                <div class="scroll-content">
+                    <p class="s-sub">الجزء الأول: اختر المخطط الصحيح. الجزء الثاني: رتب القطع البرمجية لتكوين حل سليم.</p>
+                    <!-- التحديات الحالية -->
+                    <div class="challenge-grid">
+                        <!-- التحدي الأول -->
+                        <div class="challenge-card" id="challenge1">
+                            <div class="challenge-question">المشكلة ١: "طباعة الأعداد الزوجية من ٢ إلى ١٠"</div>
+                            <div class="challenge-options">
+                                <div class="challenge-opt" data-challenge="1" data-value="a">
+                                    <span class="opt-label">أ</span>
+                                    <div class="opt-diagram">
+                                        <span class="mini-block">طباعة ٢</span>
+                                        <span class="mini-arrow down">↓</span>
+                                        <span class="mini-block">طباعة ٤</span>
+                                        <span class="mini-arrow down">↓</span>
+                                        <span class="mini-block">طباعة ٦</span>
+                                    </div>
+                                </div>
+                                <div class="challenge-opt" data-challenge="1" data-value="b">
+                                    <span class="opt-label">ب</span>
+                                    <div class="opt-diagram">
+                                        <span class="mini-block" style="border-color:#F59E0B;">العداد = ٢</span>
+                                        <span class="mini-arrow down">↓</span>
+                                        <span class="mini-diamond">هل العدد ≤ ١٠؟</span>
+                                        <span class="mini-arrow left green">←</span>
+                                        <span class="mini-block" style="border-color:#10B981;">اطبع العدد</span>
+                                        <span style="font-size:0.6rem; color:#F59E0B; font-family:'IBM Plex Mono',monospace;">⟳</span>
+                                    </div>
+                                </div>
+                                <div class="challenge-opt" data-challenge="1" data-value="c">
+                                    <span class="opt-label">ج</span>
+                                    <div class="opt-diagram">
+                                        <span class="mini-diamond">هل العدد ≤ ١٠؟</span>
+                                        <span class="mini-arrow left green">←</span>
+                                        <span class="mini-block" style="border-color:#10B981;">اطبع العدد</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="challenge-feedback" id="fb1"></div>
+                        </div>
+
+                        <!-- التحدي الثاني -->
+                        <div class="challenge-card" id="challenge2">
+                            <div class="challenge-question">المشكلة ٢: "التحقق من العمر لقبول القيادة (العمر ≥ ١٨)"</div>
+                            <div class="challenge-options">
+                                <div class="challenge-opt" data-challenge="2" data-value="a">
+                                    <span class="opt-label">أ</span>
+                                    <div class="opt-diagram">
+                                        <span class="mini-block">اقرأ العمر</span>
+                                        <span class="mini-arrow down">↓</span>
+                                        <span class="mini-diamond">هل العمر ≥ ١٨؟</span>
+                                        <span class="mini-arrow left green">←</span>
+                                        <span class="mini-block" style="border-color:#10B981;">قبول</span>
+                                        <span class="mini-arrow right red">→</span>
+                                        <span class="mini-block" style="border-color:#EF4444;">رفض</span>
+                                    </div>
+                                </div>
+                                <div class="challenge-opt" data-challenge="2" data-value="b">
+                                    <span class="opt-label">ب</span>
+                                    <div class="opt-diagram">
+                                        <span class="mini-block">اقرأ العمر</span>
+                                        <span class="mini-arrow down">↓</span>
+                                        <span class="mini-block" style="border-color:#10B981;">قبول</span>
+                                        <span class="mini-arrow down">↓</span>
+                                        <span class="mini-block" style="border-color:#EF4444;">رفض</span>
+                                    </div>
+                                </div>
+                                <div class="challenge-opt" data-challenge="2" data-value="c">
+                                    <span class="opt-label">ج</span>
+                                    <div class="opt-diagram">
+                                        <span class="mini-diamond">هل العمر ≥ ١٨؟</span>
+                                        <span class="mini-arrow left green">←</span>
+                                        <span class="mini-block" style="border-color:#10B981;">قبول</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="challenge-feedback" id="fb2"></div>
+                        </div>
+                    </div>
+
+                    <!-- لعبة ترتيب البلوكس -->
+                    <div class="blocks-game" id="blocksGame">
+                        <div class="game-title">🧩 لعبة البلوكس: رتّب القطع لحل المشكلة</div>
+                        <div class="problem-text">
+                            <strong>المشكلة:</strong> برنامج يطلب من المستخدم إدخال رقم، ثم يتحقق إذا كان الرقم زوجيًا أم فرديًا، ويطبع النتيجة. ثم يسأل إذا كان المستخدم يريد تكرار العملية.
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:12px;">
+                            <!-- أماكن البلوكس (الفتحات) -->
+                            <div class="block-slot" id="slot1">
+                                <span class="slot-label">الخطوة ١:</span>
+                            </div>
+                            <div class="block-slot" id="slot2">
+                                <span class="slot-label">الخطوة ٢:</span>
+                            </div>
+                            <div class="block-slot" id="slot3">
+                                <span class="slot-label">الخطوة ٣:</span>
+                            </div>
+                            <div class="block-slot" id="slot4">
+                                <span class="slot-label">الخطوة ٤:</span>
+                            </div>
+                            <!-- مجموعة البلوكس المتاحة -->
+                            <div class="blocks-pool" id="blocksPool">
+                                <div class="block-item" data-block="sequence">اقرأ الرقم</div>
+                                <div class="block-item" data-block="condition">هل الرقم زوجي؟</div>
+                                <div class="block-item" data-block="print">اطبع "زوجي"</div>
+                                <div class="block-item" data-block="print2">اطبع "فردي"</div>
+                                <div class="block-item" data-block="loop">كرر (اسأل المستخدم)</div>
+                            </div>
+                            <!-- أزرار التحكم -->
+                            <div class="game-controls">
+                                <button class="check-btn" id="checkBlocks">تحقق من الترتيب</button>
+                                <button class="reset-btn" id="resetBlocks">إعادة ضبط</button>
+                            </div>
+                            <div class="game-feedback" id="blocksFeedback"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== SLIDE 7: جدول مقارنة ====== -->
+            <div class="slide dark">
+                <div class="s-eyebrow light">مراجعة سريعة</div>
+                <h2 class="s-title light">الأدوات الأربعة جنباً إلى جنب</h2>
+                <div class="s-rule dark"></div>
+                <div class="scroll-content">
+                    <div class="grid-4" style="margin:8px 0;">
+                        <div class="card" style="background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.08); color:#fff; text-align:center;">
+                            <div style="font-size:2.2rem; color:#3B82F6;">▤</div>
+                            <div class="card-title" style="color:#fff; font-size:0.9rem;">التسلسل</div>
+                            <div class="card-body" style="color:#94A3B8; font-size:0.75rem;">من الأعلى للأسفل<br>بدون تفرع</div>
+                            <div style="font-size:0.7rem; color:#64748B;">↓ ↓ ↓</div>
+                        </div>
+                        <div class="card" style="background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.08); color:#fff; text-align:center;">
+                            <div style="font-size:2.2rem; color:#8B5CF6;">◈</div>
+                            <div class="card-title" style="color:#fff; font-size:0.9rem;">الشرط</div>
+                            <div class="card-body" style="color:#94A3B8; font-size:0.75rem;">سؤال ومسارين<br>(صح / خطأ)</div>
+                            <div style="font-size:0.7rem; color:#64748B;">← ◈ →</div>
+                        </div>
+                        <div class="card" style="background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.08); color:#fff; text-align:center;">
+                            <div style="font-size:2.2rem; color:#F59E0B;">↻</div>
+                            <div class="card-title" style="color:#fff; font-size:0.9rem;">التكرار</div>
+                            <div class="card-body" style="color:#94A3B8; font-size:0.75rem;">تكرار دائري<br>لمجموعة سطور</div>
+                            <div style="font-size:0.7rem; color:#64748B;">⟳ ⟳ ⟳</div>
+                        </div>
+                        <div class="card" style="background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.08); color:#fff; text-align:center;">
+                            <div style="font-size:2.2rem; color:#14B8A6;">▣</div>
+                            <div class="card-title" style="color:#fff; font-size:0.9rem;">الدالة</div>
+                            <div class="card-body" style="color:#94A3B8; font-size:0.75rem;">صندوق باسم<br>مدخل ← مخرج</div>
+                            <div style="font-size:0.7rem; color:#64748B;">▣ (اسم)</div>
+                        </div>
+                    </div>
+                    <div style="background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.2); border-radius:10px; padding:14px 18px; margin-top:6px;">
+                        <p style="color:#E2E8F0; font-size:0.9rem; line-height:1.7;">باستخدام هذه الأدوات الأربع فقط، يمكنك بناء <strong>أي خوارزمية</strong> أو برنامج، مهما كان تعقيده.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== SLIDE 8: مثال متكامل (تخمين الرقم) ====== -->
+            <div class="slide">
+                <div class="s-eyebrow">تطبيق متكامل</div>
+                <h2 class="s-title">لعبة تخمين الرقم</h2>
+                <div class="s-rule"></div>
+                <div class="scroll-content">
+                    <p class="s-sub">كيف تُستخدم الأدوات الأربعة معاً في برنامج واحد؟</p>
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div style="background:#F1F5F9; border-radius:8px; padding:12px 16px; border-right:4px solid #3B82F6;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                                <span style="background:#3B82F6; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:0.6rem; padding:2px 10px; border-radius:100px;">تسلسل</span>
+                                <span style="font-size:0.8rem; color:#475569;">السطور الأولية</span>
+                            </div>
+                            <div class="flow-block" style="border-color:#3B82F6; font-size:0.75rem; padding:4px 12px;">اطبع "خمن رقم بين ١ و ١٠"</div>
+                            <div style="display:flex; align-items:center; gap:4px; padding-right:8px;">
+                                <span class="flow-arrow-sm down" style="font-size:0.8rem;">↓</span>
+                                <span class="arrow-label" style="font-size:0.5rem;">تنفيذ</span>
+                            </div>
+                            <div class="flow-block" style="border-color:#3B82F6; font-size:0.75rem; padding:4px 12px; margin-top:2px;">اقرأ التخمين</div>
+                        </div>
+                        <div style="background:#F1F5F9; border-radius:8px; padding:12px 16px; border-right:4px solid #8B5CF6;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                                <span style="background:#8B5CF6; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:0.6rem; padding:2px 10px; border-radius:100px;">شرط</span>
+                                <span style="font-size:0.8rem; color:#475569;">تفرع من سؤال</span>
+                            </div>
+                            <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+                                <div class="flow-diamond" style="width:70px; height:70px; font-size:0.55rem;">التخمين = الرقم السري؟</div>
+                                <div style="display:flex; gap:20px;">
+                                    <div style="display:flex; align-items:center; gap:6px;">
+                                        <span style="color:#10B981; font-weight:700;">نعم</span>
+                                        <span class="flow-arrow-sm left green" style="font-size:0.9rem;">←</span>
+                                        <span class="flow-block green" style="font-size:0.7rem; padding:2px 10px;">اطبع "فزت"</span>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:6px;">
+                                        <span style="color:#EF4444; font-weight:700;">لا</span>
+                                        <span class="flow-arrow-sm right red" style="font-size:0.9rem;">→</span>
+                                        <span class="flow-block red" style="font-size:0.7rem; padding:2px 10px;">اطبع "حاول مجدداً"</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="background:#F1F5F9; border-radius:8px; padding:12px 16px; border-right:4px solid #F59E0B;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                                <span style="background:#F59E0B; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:0.6rem; padding:2px 10px; border-radius:100px;">تكرار</span>
+                                <span style="font-size:0.8rem; color:#475569;">إعادة المحاولة</span>
+                            </div>
+                            <div class="flow-loop-wrap" style="background:#FFFBEB; border:1px dashed #F59E0B; border-radius:8px; padding:6px 14px; font-size:0.7rem;">
+                                <span class="loop-icon">⟳</span> كرر الخطوات (اطبع + اقرأ + شرط) حتى يصبح التخمين صحيحاً
+                                <span class="arrow-label" style="color:#F59E0B; font-size:0.55rem;">تدفق دائري</span>
+                            </div>
+                        </div>
+                        <div style="background:#F1F5F9; border-radius:8px; padding:12px 16px; border-right:4px solid #14B8A6;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                                <span style="background:#14B8A6; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:0.6rem; padding:2px 10px; border-radius:100px;">دالة</span>
+                                <span style="font-size:0.8rem; color:#475569;">تغليف الكود</span>
+                            </div>
+                            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                                <span style="border:2px solid #14B8A6; background:#F0FDFA; border-radius:6px; padding:4px 12px; font-family:'IBM Plex Mono',monospace; font-size:0.7rem; font-weight:700; color:#115E59;">اسم الدالة: العب_تخمين</span>
+                                <span style="font-size:0.7rem; color:#475569; display:flex; align-items:center; gap:4px;">📥 مدخل: <span style="color:#115E59; font-weight:700;">الرقم السري</span></span>
+                                <span class="flow-arrow-sm down" style="font-size:0.7rem; color:#14B8A6;">↓</span>
+                                <span style="font-size:0.7rem; color:#475569; display:flex; align-items:center; gap:4px;">📤 مخرج: <span style="color:#115E59; font-weight:700;">رسالة الفوز</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== SLIDE 9: ملخص ====== -->
+            <div class="slide">
+                <div class="s-eyebrow">الخلاصة</div>
+                <h2 class="s-title">ما تعلمناه اليوم</h2>
+                <div class="s-rule"></div>
+                <div class="scroll-content">
+                    <div class="conc">
+                        <div class="conc-label">أدوات البرمجة الأربعة</div>
+                        <ul class="conc-list">
+                            <li><strong>التسلسل (Sequence):</strong> سطور متتالية تُنفذ من الأعلى إلى الأسفل.</li>
+                            <li><strong>الشرط (Conditional):</strong> سؤال (صح/خطأ) يتفرع منه مساران مختلفان.</li>
+                            <li><strong>التكرار (Loop):</strong> تدفق دائري يُعيد تنفيذ مجموعة من السطور.</li>
+                            <li><strong>الدالة (Function):</strong> صندوق بمسمى، له مدخلات ومخرجات، ويحتوي على سطور.</li>
+                        </ul>
+                    </div>
+                    <div class="grid-4" style="margin-top:8px;">
+                        <div style="background:#EFF6FF; border-radius:8px; padding:12px; text-align:center; border-right:3px solid #3B82F6;">
+                            <div style="font-size:1.6rem; color:#3B82F6;">▤</div>
+                            <div style="font-weight:700; font-size:0.8rem;">تسلسل</div>
+                            <div style="font-size:0.6rem; color:#64748B;">سطر ← سطر ← سطر</div>
+                            <div style="font-size:0.55rem; color:#94A3B8;">↓ ↓ ↓</div>
+                        </div>
+                        <div style="background:#F5F3FF; border-radius:8px; padding:12px; text-align:center; border-right:3px solid #8B5CF6;">
+                            <div style="font-size:1.6rem; color:#8B5CF6;">◈</div>
+                            <div style="font-weight:700; font-size:0.8rem;">شرط</div>
+                            <div style="font-size:0.6rem; color:#64748B;">صح ← سؤال → خطأ</div>
+                            <div style="font-size:0.55rem; color:#94A3B8;">← ◈ →</div>
+                        </div>
+                        <div style="background:#FFFBEB; border-radius:8px; padding:12px; text-align:center; border-right:3px solid #F59E0B;">
+                            <div style="font-size:1.6rem; color:#F59E0B;">↻</div>
+                            <div style="font-weight:700; font-size:0.8rem;">تكرار</div>
+                            <div style="font-size:0.6rem; color:#64748B;">كرر ↻ كرر</div>
+                            <div style="font-size:0.55rem; color:#94A3B8;">⟳ ⟳ ⟳</div>
+                        </div>
+                        <div style="background:#F0FDFA; border-radius:8px; padding:12px; text-align:center; border-right:3px solid #14B8A6;">
+                            <div style="font-size:1.6rem; color:#14B8A6;">▣</div>
+                            <div style="font-weight:700; font-size:0.8rem;">دالة</div>
+                            <div style="font-size:0.6rem; color:#64748B;">مدخل ← صندوق → مخرج</div>
+                            <div style="font-size:0.55rem; color:#94A3B8;">📥 → ▣ → 📤</div>
+                        </div>
+                    </div>
+                    <div style="background:#F1F5F9; border-radius:8px; padding:10px 14px; margin-top:10px;">
+                        <p style="font-size:0.85rem; color:#1E293B; text-align:center;">تذكر: أي برنامج هو مجرد توليفة من هذه الأدوات الأربعة.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== SLIDE 10: اختبار ====== -->
+            <div class="slide" style="background:#F8FAFC;">
+                <div class="s-eyebrow">اختبر فهمك</div>
+                <h2 class="s-title">٦ أسئلة</h2>
+                <div class="s-rule"></div>
+                <div class="scroll-content" id="quizContainer"></div>
+            </div>
+
+            <!-- ====== SLIDE 11: التالي ====== -->
+            <div class="slide">
+                <div class="s-eyebrow">انتهت الحصة</div>
+                <h2 class="s-title">الحصة القادمة</h2>
+                <div class="s-rule"></div>
+                <div class="scroll-content" style="display:flex; flex-direction:column; justify-content:center; gap:16px;">
+                    <div class="next-card">
+                        <div class="next-icon">▤</div>
+                        <div>
+                            <div class="next-label" style="font-family:'IBM Plex Mono',monospace; font-size:8px; letter-spacing:1.5px; color:#64748B; text-transform:uppercase;">Level 1 · Module 3 · Session 2</div>
+                            <div class="next-title" style="font-weight:800; font-size:1rem;">المخططات الانسيابية (Flowcharts)</div>
+                            <div class="next-desc" style="font-size:0.85rem; color:#475569;">سنقوم برسم الأدوات الأربعة باستخدام الرموز القياسية: المستطيل، المعين، السهم الدائري، والمربع.</div>
+                        </div>
+                    </div>
+                    <div class="recall-box">
+                        <div class="recall-icon">●</div>
+                        <div class="recall-body"><p>اليوم فهمنا <strong>ماهية</strong> الأدوات. القادم سيكون عن <strong>كيفية تمثيلها</strong> بالرسوم.</p></div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- end slides-container -->
+
+        <nav class="nav">
+            <button class="nav-btn" id="prevBtn" disabled>السابق</button>
+            <div class="nav-meta">
+                <div class="nav-counter" id="counter">1 / 12</div>
+                <div class="nav-dots" id="dots"></div>
+            </div>
+            <button class="nav-btn primary" id="nextBtn">التالي</button>
+        </nav>
+    </div>
+
+    <script>
+        (function() {
+            // ====== تحديات التخمين ======
+            const challenges = {
+                1: { correct: 'b', feedback: 'المخطط (ب) هو الصحيح، لأنه يستخدم التكرار (الحلقة) والشرط معاً لطباعة الأعداد الزوجية حتى ١٠.' },
+                2: { correct: 'a', feedback: 'المخطط (أ) هو الصحيح، لأنه يحتوي على شرط (الدايموند) مع مسارين (قبول ورفض) بعد قراءة العمر.' }
+            };
+
+            document.querySelectorAll('.challenge-opt').forEach(opt => {
+                opt.addEventListener('click', function() {
+                    const challengeId = this.dataset.challenge;
+                    const selectedValue = this.dataset.value;
+                    const parentCard = this.closest('.challenge-card');
+                    const feedbackDiv = parentCard.querySelector('.challenge-feedback');
+
+                    // إزالة التحديدات السابقة
+                    parentCard.querySelectorAll('.challenge-opt').forEach(el => {
+                        el.classList.remove('selected', 'correct', 'wrong');
+                    });
+
+                    this.classList.add('selected');
+                    const isCorrect = (selectedValue === challenges[challengeId].correct);
+
+                    if (isCorrect) {
+                        this.classList.add('correct');
+                        feedbackDiv.className = 'challenge-feedback show ok';
+                        feedbackDiv.textContent = '✅ صحيح! ' + challenges[challengeId].feedback;
+                    } else {
+                        this.classList.add('wrong');
+                        feedbackDiv.className = 'challenge-feedback show bad';
+                        feedbackDiv.textContent = '❌ ليس تماماً. حاول مرة أخرى.';
+                    }
+                });
+            });
+
+            // ====== لعبة البلوكس (ترتيب القطع) ======
+            const blocksGame = {
+                correctOrder: ['sequence', 'condition', 'print', 'loop'],
+                slots: [document.getElementById('slot1'), document.getElementById('slot2'), document.getElementById('slot3'),
+                    document.getElementById('slot4')
+                ],
+                pool: document.getElementById('blocksPool'),
+                feedback: document.getElementById('blocksFeedback'),
+                selectedBlock: null,
+
+                init() {
+                    this.pool.querySelectorAll('.block-item').forEach(block => {
+                        block.addEventListener('click', () => this.selectBlock(block));
+                    });
+                    document.getElementById('checkBlocks').addEventListener('click', () => this.checkSolution());
+                    document.getElementById('resetBlocks').addEventListener('click', () => this.resetGame());
+                    this.slots.forEach(slot => {
+                        slot.addEventListener('click', (e) => {
+                            const removeBtn = e.target.closest('.remove-btn');
+                            if (removeBtn) {
+                                const blockElement = removeBtn.closest('.placed-block');
+                                if (blockElement) {
+                                    const blockData = blockElement.dataset.block;
+                                    this.removeBlockFromSlot(slot, blockData);
+                                }
+                            }
+                        });
+                    });
+                },
+
+                selectBlock(block) {
+                    if (block.classList.contains('used')) return;
+                    if (this.selectedBlock) {
+                        this.selectedBlock.classList.remove('selected');
+                    }
+                    this.selectedBlock = block;
+                    block.classList.add('selected');
+                },
+
+                placeBlock(slot, blockData) {
+                    const poolBlock = this.pool.querySelector(`.block-item[data-block="${blockData}"]`);
+                    if (!poolBlock || poolBlock.classList.contains('used')) return false;
+                    if (slot.querySelector('.placed-block')) return false;
+
+                    const placed = document.createElement('span');
+                    placed.className = 'placed-block';
+                    placed.dataset.block = blockData;
+                    placed.innerHTML = `${poolBlock.textContent} <span class="remove-btn">✕</span>`;
+                    slot.appendChild(placed);
+                    poolBlock.classList.add('used');
+                    if (this.selectedBlock) {
+                        this.selectedBlock.classList.remove('selected');
+                        this.selectedBlock = null;
+                    }
+                    return true;
+                },
+
+                removeBlockFromSlot(slot, blockData) {
+                    const placed = slot.querySelector(`.placed-block[data-block="${blockData}"]`);
+                    if (!placed) return;
+                    placed.remove();
+                    const poolBlock = this.pool.querySelector(`.block-item[data-block="${blockData}"]`);
+                    if (poolBlock) {
+                        poolBlock.classList.remove('used');
+                    }
+                },
+
+                checkSolution() {
+                    let correct = true;
+                    const userOrder = [];
+                    this.slots.forEach(slot => {
+                        const placed = slot.querySelector('.placed-block');
+                        if (placed) {
+                            userOrder.push(placed.dataset.block);
+                        } else {
+                            correct = false;
+                        }
+                    });
+
+                    if (!correct || userOrder.length !== this.correctOrder.length) {
+                        this.feedback.className = 'game-feedback show bad';
+                        this.feedback.textContent = '❌ لم تكتمل جميع الخطوات. تأكد من وضع بلوك في كل خانة.';
+                        return;
+                    }
+
+                    for (let i = 0; i < this.correctOrder.length; i++) {
+                        if (userOrder[i] !== this.correctOrder[i]) {
+                            correct = false;
+                            break;
+                        }
+                    }
+
+                    if (correct) {
+                        this.feedback.className = 'game-feedback show ok';
+                        this.feedback.textContent = '✅ رائع! الترتيب صحيح. أنت تفهم كيفية بناء خوارزمية.';
+                    } else {
+                        this.feedback.className = 'game-feedback show bad';
+                        this.feedback.textContent = '❌ الترتيب غير صحيح. حاول مرة أخرى. تذكر: اقرأ ← تحقق ← اطبع ← كرر.';
+                    }
+                },
+
+                resetGame() {
+                    this.slots.forEach(slot => {
+                        slot.querySelectorAll('.placed-block').forEach(el => el.remove());
+                    });
+                    this.pool.querySelectorAll('.block-item').forEach(block => {
+                        block.classList.remove('used');
+                    });
+                    this.feedback.className = 'game-feedback';
+                    this.feedback.textContent = '';
+                    if (this.selectedBlock) {
+                        this.selectedBlock.classList.remove('selected');
+                        this.selectedBlock = null;
+                    }
+                }
+            };
+
+            blocksGame.init();
+
+            // ====== اختبار المعرفة ======
+            const questions = [{
+                q: 'ما هي الأداة التي تُستخدم لتنفيذ الأوامر بالترتيب من الأعلى إلى الأسفل؟',
+                opts: ['التسلسل', 'الشرط', 'التكرار', 'الدالة'],
+                correct: 0,
+                fb: 'التسلسل هو الأداة التي تضمن تنفيذ السطور بالترتيب الذي كُتبت به.'
+            }, {
+                q: 'أي أداة تُستخدم عندما يكون لدينا سؤال ومسارين مختلفين بناءً على الإجابة (صح / خطأ)؟',
+                opts: ['التسلسل', 'الشرط', 'التكرار', 'الدالة'],
+                correct: 1,
+                fb: 'الشرط (Conditional) هو الأداة المخصصة للتفرع بناءً على إجابة سؤال منطقي.'
+            }, {
+                q: 'ما هي الأداة التي تسمح بتكرار مجموعة من الأوامر عدة مرات؟',
+                opts: ['التسلسل', 'الشرط', 'التكرار', 'الدالة'],
+                correct: 2,
+                fb: 'التكرار (Loop) هو الأداة التي تعيد تنفيذ مجموعة من السطور بشكل دائري.'
+            }, {
+                q: 'الدالة (Function) في البرمجة تشبه ماذا في الحياة الواقعية؟',
+                opts: ['خط مستقيم', 'مفترق طرق', 'صندوق له اسم ومدخلات ومخرجات', 'عجلة دوارة'],
+                correct: 2,
+                fb: 'الدالة هي صندوق يُغلف مجموعة من الأوامر، وله اسم، ويستقبل مدخلات ويُخرج نتائج.'
+            }, {
+                q: 'أي من هذه الأدوات لا يحتوي على أي تفرع أو قفزات؟',
+                opts: ['التسلسل', 'الشرط', 'التكرار', 'الدالة'],
+                correct: 0,
+                fb: 'التسلسل هو الأداة الوحيدة التي لا تحتوي على أي تفرع، بل هي سطور متتالية فقط.'
+            }, {
+                q: 'ما هو الرمز الهندسي الذي يُستخدم عادةً لتمثيل السؤال في المخططات؟',
+                opts: ['مربع', 'دائرة', 'معين (دايموند)', 'مثلث'],
+                correct: 2,
+                fb: 'المعين (الدايموند) هو الرمز القياسي المستخدم لتمثيل الأسئلة والشروط في المخططات الانسيابية.'
+            }];
+
+            const quizContainer = document.getElementById('quizContainer');
+            questions.forEach((q, idx) => {
+                const div = document.createElement('div');
+                div.className = 'q-item';
+                div.innerHTML = `
+                        <div class="q-text"><span class="q-num">س${idx+1}</span> ${q.q}</div>
+                        <div class="q-opts" id="qopts-${idx}">
+                            ${q.opts.map((opt, oi) => `<label class="q-opt"><input type="radio" name="q${idx}" value="${oi}"> ${opt}</label>`).join('')}
+                        </div>
+                        <div class="q-fb" id="qfb-${idx}"></div>
+                    `;
+                quizContainer.appendChild(div);
+            });
+
+            const submitBtn = document.createElement('button');
+            submitBtn.className = 'q-submit';
+            submitBtn.textContent = 'احسب درجتي';
+            quizContainer.appendChild(submitBtn);
+
+            const scoreDiv = document.createElement('div');
+            scoreDiv.className = 'score-box';
+            scoreDiv.id = 'scoreBox';
+            quizContainer.appendChild(scoreDiv);
+
+            submitBtn.addEventListener('click', function() {
+                let score = 0,
+                    allAnswered = true;
+                questions.forEach((q, idx) => {
+                    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+                    if (!selected) { allAnswered = false; return; }
+                    const val = parseInt(selected.value);
+                    const options = document.querySelectorAll(`#qopts-${idx} .q-opt`);
+                    options.forEach((el, li) => {
+                        el.style.pointerEvents = 'none';
+                        if (li === q.correct) el.classList.add('correct');
+                        else if (li === val && val !== q.correct) el.classList.add('wrong');
+                    });
+                    const fb = document.getElementById(`qfb-${idx}`);
+                    if (val === q.correct) { score++;
+                        fb.className = 'q-fb show ok';
+                        fb.textContent = '✓ ' + q.fb; } else { fb.className = 'q-fb show bad';
+                        fb.textContent = '✗ ' + q.fb; }
+                });
+                if (!allAnswered) {
+                    scoreDiv.className = 'score-box show fail';
+                    scoreDiv.innerHTML = '<div class="score-msg">يرجى الإجابة على جميع الأسئلة أولاً.</div>';
+                    return;
+                }
+                submitBtn.disabled = true;
+                const pass = score >= 4;
+                scoreDiv.className = 'score-box show ' + (pass ? 'pass' : 'fail');
+                scoreDiv.innerHTML =
+                    `<div class="score-num">${score} / ${questions.length}</div><div class="score-msg">${pass ? 'ممتاز! لقد أتقنت الأدوات الأربعة. أنت جاهز للمخططات الانسيابية.' : 'راجع الفروقات بين الأدوات الأربعة مرة أخرى.'}</div>`;
+            });
+
+            // ====== التنقل بين السلايدات ======
+            const slides = document.querySelectorAll('.slide');
+            const total = slides.length;
+            let current = 0;
+
+            const dotsContainer = document.getElementById('dots');
+            for (let i = 0; i < total; i++) {
+                const d = document.createElement('div');
+                d.className = 'nd';
+                d.addEventListener('click', () => goTo(i));
+                dotsContainer.appendChild(d);
+            }
+
+            function goTo(index) {
+                slides[current].classList.remove('active');
+                slides[current].classList.add('out');
+                setTimeout(() => slides[current].classList.remove('out'), 350);
+                current = index;
+                slides[current].classList.add('active');
+                const scroller = slides[current].querySelector('.scroll-content');
+                if (scroller) scroller.scrollTop = 0;
+                updateUI();
+            }
+
+            function updateUI() {
+                document.getElementById('counter').textContent = `${current+1} / ${total}`;
+                document.getElementById('prevBtn').disabled = (current === 0);
+                document.getElementById('nextBtn').disabled = (current === total - 1);
+                document.getElementById('nextBtn').textContent = (current === total - 1) ? 'النهاية' : 'التالي';
+                document.getElementById('pbar').style.width = ((current / (total - 1)) * 100) + '%';
+                document.querySelectorAll('.nd').forEach((d, i) => {
+                    d.className = 'nd';
+                    if (i === current) d.classList.add('cur');
+                    else if (i < current) d.classList.add('done');
+                });
+            }
+
+            document.getElementById('prevBtn').addEventListener('click', () => { if (current > 0) goTo(current - 1); });
+            document.getElementById('nextBtn').addEventListener('click', () => { if (current < total - 1) goTo(current + 1); });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); if (current < total - 1) goTo(
+                        current + 1); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); if (
+                        current > 0) goTo(current - 1); }
+            });
+
+            updateUI();
+        })();
+    </script>
+</body>
+</html>
